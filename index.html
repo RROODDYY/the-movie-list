@@ -19,14 +19,14 @@ details{margin:12px 0}
 .row{display:flex;gap:8px;margin:10px 0}.row>*{flex:1}
 .on{background:var(--or);color:#1c1400}
 article{display:flex;gap:12px;align-items:center;background:#000a;border-radius:12px;padding:10px;margin-bottom:10px}
-.p{width:44px;align-self:stretch;min-height:66px;border-radius:6px;border:1px solid #fff5}
+.p{width:56px;flex:none;height:84px;padding:0;background-size:cover!important;border-radius:6px;border:1px solid #fff5}
 .t{flex:1;min-width:0}.t small{display:block;color:#ddd;font-size:12px}
 .s button{background:none;border:0;padding:2px 3px;font-size:22px;color:#888}.s .f{color:var(--or)}.s .h{background:linear-gradient(90deg,var(--or) 50%,#888 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .v{width:44px;height:44px;border-radius:50%;border:2px solid var(--or);padding:0;flex:none}
 .x{border:0;background:none;color:#ccc;font-size:12px;padding:4px}
 dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
 </style></head><body><main>
-<h1>The Movie List</h1>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version affiches</p>
 <p id="n" style="text-align:center"></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -142,7 +142,7 @@ $('dl').replaceChildren(...[...new Set(films.map(x=>x.r).filter(Boolean))].sort(
 films.forEach((x,i)=>{
 if((f=='v'&&!x.v)||(f=='a'&&x.v)||!(x.t+' '+x.r).toLowerCase().includes(q))return;
 const c=el('article'),p=el('button','p'),t=el('div','t'),s=el('div','s'),v=el('button','v'+(x.v?' on':''),x.v?'✓':''),d=el('button','x','Supprimer');
-p.style.background=`linear-gradient(#${x.a},#${x.b})`;p.ariaLabel='Fond de '+x.t;p.onclick=()=>fiche(x);
+p.style.background=`linear-gradient(#${x.a},#${x.b})`;if(/^\/[\w.-]+$/.test(x.p||''))p.style.backgroundImage=`url(https://image.tmdb.org/t/p/w154${x.p})`;p.ariaLabel='Fond de '+x.t;p.onclick=()=>fiche(x);
 c.onclick=e=>{if(!e.target.closest('button'))fiche(x)};
 t.append(el('h2','',x.t),el('small','',[x.y,x.g,x.r].filter(Boolean).join(', ')));
 for(let k=1;k<=5;k++){const b=el('button',k<=x.n?'f':k-.5==x.n?'h':'','★');b.ariaLabel=k+' sur 5';b.onclick=e=>{e.stopPropagation();x.n=x.n==k?k-.5:k;x.v=true;fond(x);save();draw()};s.append(b)}
@@ -158,14 +158,20 @@ $('imp').onclick=()=>{try{const s=JSON.parse($('io').value);if(!Array.isArray(s)
 try{$('key').value=localStorage.getItem('tmdb')||''}catch(e){}
 const api=async(path,params)=>{const r=await fetch('https://api.themoviedb.org/3/'+path+'?'+new URLSearchParams({api_key:$('key').value.trim(),language:'fr-FR',...params}));if(!r.ok)throw r.status;return r.json()};
 const erreur=e=>{$('sm').textContent=e===401?'Clé refusée : vérifie que tu as copié la clé API.':'Connexion à TMDB impossible. Utilise le fichier téléchargé, avec internet.'};
+let enCours=false;
+async function affiches(){if(enCours||!$('key').value.trim())return;enCours=true;let n=0;
+try{for(const x of [...films]){if(x.p||x.t.includes('(série)'))continue;
+const m=(await api('search/movie',{query:x.t.replace(/ \(.*\)/,''),...(x.y?{year:x.y}:{})})).results[0];
+if(m?.poster_path){x.p=m.poster_path;if(++n%10==0){save();draw()}}}}catch(e){}
+if(n){save();draw()}enCours=false}
 async function chercher(){const query=$('sq').value.trim();if(!$('key').value.trim()||!query){$('sm').textContent='Il faut ta clé et un titre.';return}
 try{localStorage.setItem('tmdb',$('key').value.trim())}catch(e){}
 $('sm').textContent='Recherche…';$('res').textContent='';
-try{const l=(await api('search/movie',{query})).results.slice(0,8);$('sm').textContent=l.length?'Touche un film pour l’ajouter.':'Aucun film trouvé.';
+try{const l=(await api('search/movie',{query})).results.slice(0,8);affiches();$('sm').textContent=l.length?'Touche un film pour l’ajouter.':'Aucun film trouvé.';
 l.forEach(m=>{const b=el('button','',m.title+' ('+(m.release_date||'').slice(0,4)+')');b.style.cssText='width:100%;margin-bottom:6px';b.onclick=()=>ajouter(m.id);$('res').append(b)})}catch(e){erreur(e)}}
 async function ajouter(id){try{const m=await api('movie/'+id,{append_to_response:'credits'});const y=(m.release_date||'').slice(0,4);
 if(films.some(x=>x.t.toLowerCase()==m.title.toLowerCase()&&x.y==y)){$('sm').textContent='Ce film est déjà dans ta liste.';return}
-films.unshift({t:m.title,y,g:m.genres[0]?.name||'',r:m.credits.crew.filter(c=>c.job=='Director').map(c=>c.name).join(' et '),a:'555a66',b:'101216',v:false,n:0});save();draw();$('sm').textContent=m.title+' est ajouté.'}catch(e){erreur(e)}}
+films.unshift({p:m.poster_path||'',t:m.title,y,g:m.genres[0]?.name||'',r:m.credits.crew.filter(c=>c.job=='Director').map(c=>c.name).join(' et '),a:'555a66',b:'101216',v:false,n:0});save();draw();$('sm').textContent=m.title+' est ajouté.'}catch(e){erreur(e)}}
 $('go').onclick=chercher;$('sq').onkeydown=e=>{if(e.key=='Enter')chercher()};
-draw();
+draw();affiches();
 </script></body></html>
