@@ -5,7 +5,7 @@
 <meta name="claude:search" content="Un journal de films personnel : cocher les films vus, les noter en étoiles, en ajouter. Chaque film a ses propres couleurs.">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;box-sizing:border-box;--or:#d9b25f;--a:#4d6f8f;--b:#05070c;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;box-sizing:border-box;--or:#d9b25f;--a:#000;--b:#000;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100%;color:#fff;font:15px Montserrat,sans-serif;background:linear-gradient(var(--a),var(--b)) fixed var(--b)}
@@ -18,15 +18,15 @@ button,summary{cursor:pointer}
 details{margin:12px 0}
 .row{display:flex;gap:8px;margin:10px 0}.row>*{flex:1}
 .on{background:var(--or);color:#1c1400}
-article{display:flex;gap:12px;align-items:center;background:#000a;border-radius:12px;padding:10px;margin-bottom:10px}
+article{display:flex;gap:12px;align-items:center;background:#ffffff14;border-radius:12px;padding:10px;margin-bottom:10px}
 .p{font-size:22px;text-shadow:0 0 6px #000,0 0 3px #000;width:56px;flex:none;height:84px;padding:0;background-size:cover!important;border-radius:6px;border:1px solid #fff5}
 .t{flex:1;min-width:0}.t small{display:block;color:#ddd;font-size:12px}
 .s button{background:none;border:0;padding:2px 3px;font-size:22px;color:#888}.s .f{color:var(--or)}.s .h{background:linear-gradient(90deg,var(--or) 50%,#888 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.v{width:44px;height:44px;border-radius:50%;border:2px solid var(--or);padding:0;flex:none}
+.v{width:44px;height:44px;border-radius:50%;border:2px solid #9a9aa0;padding:0;flex:none;font-size:22px;transition:.2s}.v.on{background:#2fd48a;border-color:#2fd48a;color:#fff;box-shadow:0 0 12px #2fd48a8c}
 .x{border:0;background:none;color:#ccc;font-size:12px;padding:4px}
 dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version bandes-annonces</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version fond noir</p>
 <p id="n" style="text-align:center"></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -37,6 +37,7 @@ dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius
 <small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></details>
 <input id="q" placeholder="Chercher un titre ou un réalisateur">
 <div class="row" id="filtres"><button data-f="t" class="on">Tous</button><button data-f="v">Vus</button><button data-f="a">À voir</button></div>
+<div id="car" aria-hidden="true" style="position:relative;height:180px;overflow:hidden;perspective:900px;touch-action:pan-y;margin-bottom:10px"></div>
 <div id="l"></div>
 <details><summary>Sauvegarde de secours</summary>
 <textarea id="io" rows="4" placeholder="Ta liste en texte"></textarea>
@@ -132,10 +133,29 @@ films.forEach(x=>{if(x.t=='Dracula'&&!x.r){x.y='1992';x.g='Horreur';x.r='Francis
 films.forEach(x=>{if(x.t=='The Last Party'&&!x.r)Object.assign(x,{y:'1993',g:'Documentaire',r:'Mark Benjamin et Marc Levin'});if(x.t=='Les Potes du paradis')Object.assign(x,{t:'La Porte du paradis',y:'1980',g:'Western',r:'Michael Cimino',a:'c99a5b',b:'2a1c14'})});
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(films))}catch(e){}};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
-function fond(x){document.body.style.setProperty('--a','#'+x.a);document.body.style.setProperty('--b','#'+x.b)}
-function fiche(x){fond(x);$('dt').textContent=x.t;$('fiche').style.background=`linear-gradient(#000a,#000d),linear-gradient(#${x.a},#${x.b})`;
+let choisi;
+function fond(x){choisi=x;const mettre=c=>{document.body.style.setProperty('--a',c);document.body.style.setProperty('--b','#000')};
+mettre('#'+x.a);if(!/^\/[\w.-]+$/.test(x.p||''))return;
+const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{if(choisi!==x)return;try{const cv=document.createElement('canvas');cv.width=20;cv.height=30;const g=cv.getContext('2d');g.drawImage(im,0,0,20,30);const d=g.getImageData(0,0,20,30).data,s={};
+for(let i=0;i<d.length;i+=4){const [r,v,b]=[d[i],d[i+1],d[i+2]],max=Math.max(r,v,b),min=Math.min(r,v,b),k=[r>>6,v>>6,b>>6].join(),o=s[k]||(s[k]=[0,0,0,0]),w=max<40||min>215?.05:.2+(max-min)/255;o[0]+=w;o[1]+=r*w;o[2]+=v*w;o[3]+=b*w}
+const [w,r,v,b]=Object.values(s).sort((a,b)=>b[0]-a[0])[0];mettre(`rgb(${[r,v,b].map(c=>Math.round(c/w*.75))})`)}catch(e){}};
+im.src='https://image.tmdb.org/t/p/w92'+x.p}
+function fiche(x){fond(x);$('dt').textContent=x.t;$('fiche').style.background=`linear-gradient(#000a,#000d),linear-gradient(var(--a),var(--b))`;
 $('di').replaceChildren(...['Réalisateur : '+(x.r||'non renseigné'),'Année de sortie : '+(x.y||'non renseignée'),'Genre : '+(x.g||'non renseigné'),'Ma note : '+(x.n?x.n.toLocaleString('fr')+' sur 5':'pas encore noté'),x.v?'✓ Vu':'À voir'].map(s=>el('p','',s)));$('fiche').showModal()}
-function draw(){
+let cartes=[],cle='',angle=0,glisse=null,avant=0;
+const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function carrousel(){const l=[...films].sort((a,b)=>!!b.p-!!a.p).slice(0,10),k=JSON.stringify(l.map(x=>[x.t,x.p]));if(k==cle)return;cle=k;
+cartes=l.map(x=>{const c=el('div','',x.p?'':x.t);c.style.cssText='position:absolute;left:50%;top:27px;margin-left:-42px;width:84px;height:126px;border-radius:8px;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:11px;padding:6px;background-size:cover';c.style.background=`linear-gradient(#${x.a},#${x.b})`;if(/^\/[\w.-]+$/.test(x.p||'')){c.style.backgroundImage=`url(https://image.tmdb.org/t/p/w185${x.p})`;c.style.backgroundSize='cover'}return c});
+$('car').replaceChildren(...cartes);place()}
+function place(){cartes.forEach((c,i)=>{const a=(angle+i*360/cartes.length)*Math.PI/180,x=Math.sin(a)*150,z=Math.cos(a)*150,face=(z+150)/300;
+let o=z>=0?.55+.45*z/150:.35;if(x<0)o*=1+x/150*.9;
+c.style.transform=`translate3d(${x}px,0,${z}px) scale(${.65+.35*face})`;c.style.opacity=o;c.style.filter=z<0?'blur(2px) brightness(.6)':'none';c.style.zIndex=Math.round(z+200)})}
+function tourne(t){const dt=Math.min(t-avant,50);avant=t;if(glisse===null&&!calme){angle+=dt*.009;place()}requestAnimationFrame(tourne)}
+requestAnimationFrame(tourne);
+$('car').onpointerdown=e=>{glisse=e.clientX;$('car').setPointerCapture(e.pointerId)};
+$('car').onpointermove=e=>{if(glisse===null)return;angle+=(e.clientX-glisse)*.4;glisse=e.clientX;place()};
+$('car').onpointerup=$('car').onpointercancel=()=>{glisse=null};
+function draw(){carrousel();
 const q=$('q').value.toLowerCase();$('l').textContent='';
 $('n').textContent=films.filter(x=>x.v).length+' vus sur '+films.length;
 $('dl').replaceChildren(...[...new Set(films.map(x=>x.r).filter(Boolean))].sort().map(r=>new Option(r)));
