@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon journal de films</title>
+<meta name="claude:search" content="Un journal de films personnel : cocher les films vus, les noter en étoiles, en ajouter. Chaque film a ses propres couleurs.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--or:#d9b25f;--a:#4d6f8f;--b:#05070c;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;color:#fff;font:15px Montserrat,sans-serif;background:linear-gradient(var(--a),var(--b)) fixed var(--b)}
+main{max-width:520px;margin:auto;padding:16px}
+h1,h2{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:2px;margin:0}
+h1{font-size:40px;text-align:center}h2{font-size:22px}
+input,textarea,button,summary{font:inherit;color:#fff;background:#000a;border:1px solid #fff3;border-radius:10px;padding:10px}
+input,textarea{width:100%;margin-top:8px}
+button,summary{cursor:pointer}
+details{margin:12px 0}
+.row{display:flex;gap:8px;margin:10px 0}.row>*{flex:1}
+.on{background:var(--or);color:#1c1400}
+article{display:flex;gap:12px;align-items:center;background:#000a;border-radius:12px;padding:10px;margin-bottom:10px}
+.p{width:56px;flex:none;height:84px;padding:0;background-size:cover!important;border-radius:6px;border:1px solid #fff5}
+.t{flex:1;min-width:0}.t small{display:block;color:#ddd;font-size:12px}
+.s button{background:none;border:0;padding:2px 3px;font-size:22px;color:#888}.s .f{color:var(--or)}.s .h{background:linear-gradient(90deg,var(--or) 50%,#888 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v{width:44px;height:44px;border-radius:50%;border:2px solid var(--or);padding:0;flex:none}
+.x{border:0;background:none;color:#ccc;font-size:12px;padding:4px}
+dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
+</style></head><body><main>
+<h1>The Movie List</h1>
+<p id="n" style="text-align:center"></p>
+<details><summary>Ajouter un film</summary>
+<input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
+<div class="row"><button id="add" class="on">Ajouter</button></div></details>
+<details><summary>Chercher un nouveau film (TMDB)</summary>
+<input id="key" placeholder="Ta clé API TMDB" autocomplete="off"><input id="sq" type="search" placeholder="Titre du film">
+<div class="row"><button id="go" class="on">Chercher</button></div><p id="sm" aria-live="polite"></p><div id="res"></div>
+<small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></details>
+<input id="q" placeholder="Chercher un titre ou un réalisateur">
+<div class="row" id="filtres"><button data-f="t" class="on">Tous</button><button data-f="v">Vus</button><button data-f="a">À voir</button></div>
+<div id="l"></div>
+<details><summary>Sauvegarde de secours</summary>
+<textarea id="io" rows="4" placeholder="Ta liste en texte"></textarea>
+<div class="row"><button id="exp">Afficher ma liste</button><button id="imp">Importer ce texte</button></div><p id="msg" aria-live="polite"></p></details>
+</main>
+<dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><form method="dialog"><button class="on">Fermer</button></form></dialog>
+<script>
+const D=`The Odyssey|2026|Aventure|Christopher Nolan|4d6f8f|05070c
+The Monuments Men|2014|Guerre|George Clooney|b8943f|3d4a2a
+Room|2015|Drame|Lenny Abrahamson|7fb0d6|2b3a55
+The Last Party|1993|Documentaire|Mark Benjamin et Marc Levin||
+Boogie Nights|1997|Drame|Paul Thomas Anderson|d6457a|2a1246
+Somewhere|2010|Drame|Sofia Coppola|d9b98a|3a5a6a
+Galveston|2018|Thriller|Mélanie Laurent|d98a4a|1d3440
+Inside Llewyn Davis|2013|Drame musical|Joel et Ethan Coen|8a938c|1c231f
+The Hours|2002|Drame|Stephen Daldry|a8a088|3a3f55
+Sur la route de Madison|1995|Romance|Clint Eastwood|d7a85c|4a3018
+Martha Marcy May Marlene|2011|Thriller|Sean Durkin|9aa58c|1f2a20
+Incendies|2010|Drame|Denis Villeneuve|c4813f|3a1608
+Lone Star|1996|Policier|John Sayles|c99a5b|4a1f14
+A Bronx Tale|1993|Drame|Robert De Niro|a8322a|1a1210
+Triangle of Sadness|2022|Satire|Ruben Östlund|e6c65a|1f5a7a
+The Menu|2022|Thriller|Mark Mylod|8c1f1f|0a0a0a
+The Banshees of Inisherin|2022|Comédie noire|Martin McDonagh|7a9a8c|22331f
+Four Lions|2010|Comédie noire|Chris Morris|e0a030|5a3a10
+Dogtooth|2009|Drame|Yórgos Lánthimos|cfe3e8|3f6a55
+Sick of Myself|2022|Comédie noire|Kristoffer Borgli|d88c8c|4a2a35
+King of New York|1990|Policier|Abel Ferrara|2f4f9f|07070f
+In Bruges|2008|Comédie noire|Martin McDonagh|b08a4a|14243a
+Falling Down|1993|Thriller|Joel Schumacher|d9782f|3a2010
+Kwaidan|1964|Horreur|Masaki Kobayashi|c0392b|14244a
+The Florida Project|2017|Drame|Sean Baker|b58ad6|d9628a
+La Chasse|2012|Drame|Thomas Vinterberg|b5762f|2a2018
+A Time to Kill|1996|Drame|Joel Schumacher|a05a2c|20120a
+The Iron Claw|2023|Drame|Sean Durkin|c8442a|2a1a10
+Dallas Buyers Club|2013|Drame|Jean-Marc Vallée|c99b55|3a2a1a
+Locke|2013|Thriller|Steven Knight|d98a2b|0b1630
+White Boy Rick|2018|Drame|Yann Demange|b03a5a|1a1030
+It Follows|2014|Horreur|David Robert Mitchell|4a7a9a|12101f
+Mother|2009|Thriller|Bong Joon-ho|b89a50|2a2a18
+Lost Highway|1997|Thriller|David Lynch|d9b020|050505
+Killer Joe|2011|Thriller|William Friedkin|c0501f|180a08
+Beau Is Afraid|2023|Comédie noire|Ari Aster|5a9ab0|3a2a4a
+Victoria|2015|Thriller|Sebastian Schipper|3a7ab0|2a0f2a
+Le Tombeur de ces dames|1961|Comédie|Jerry Lewis|e2508a|3a2a7a
+Citizen Kane|1941|Drame|Orson Welles|a0a0a0|0a0a0a
+Apocalypse Now|1979|Guerre|Francis Ford Coppola|e0661a|2a0a05
+La Porte du paradis|1980|Western|Michael Cimino|c99a5b|2a1c14
+Coup de cœur|1981|Romance|Francis Ford Coppola|d6306a|1a1a5a
+Napoléon|1927|Histoire|Abel Gance|3a4a8a|8a1f1f
+Patton|1970|Guerre|Franklin J. Schaffner|a8322a|3a3f22
+Empire du soleil|1987|Guerre|Steven Spielberg|e88a2a|3a1a0a
+Silence|2016|Drame|Martin Scorsese|8a9a9a|1a2224
+Un crime dans la tête|1962|Thriller|John Frankenheimer|b02a20|101010
+The Master|2012|Drame|Paul Thomas Anderson|3a8aa8|2a1f14
+Dracula|1992|Horreur|Francis Ford Coppola|6a0f14|050305
+French Connection|1971|Policier|William Friedkin|8a7a5a|1a1a1c
+Un après-midi de chien|1975|Policier|Sidney Lumet|c8953f|2a1a12
+Le Solitaire|1981|Policier|Michael Mann|2a6aa0|050a14
+Skin|2018|Drame|Guy Nattiv|8a5a4a|141010
+Eyes Wide Shut|1999|Thriller|Stanley Kubrick|2a3a9a|5a0f1a
+Longlegs|2024|Horreur|Osgood Perkins|a81a1a|0a0a0a
+The Substance|2024|Horreur|Coralie Fargeat|e8d420|b0206a
+Les Promesses de l'ombre|2007|Thriller|David Cronenberg|7a1a1a|0c0c10
+The Lobster|2015|Drame|Yórgos Lánthimos|b8c0b0|3a4a48
+Fallen Angels|1995|Policier|Wong Kar-wai|3a8a6a|140a1a
+Phantom Thread|2017|Romance|Paul Thomas Anderson|a86a7a|1f1420
+Manchester by the Sea|2016|Drame|Kenneth Lonergan|8aa4b8|1f2f40
+Shot Caller|2017|Thriller|Ric Roman Waugh|6a7a80|0f1214
+The Take (série)|2009|Policier|David Drury|8a3a2a|141218
+The Brutalist|2024|Drame|Brady Corbet|c8b060|161616
+Memories of Murder|2003|Policier|Bong Joon-ho|b09a40|1f2418
+True Romance|1993|Action|Tony Scott|e84a8a|1a3a8a
+Speak No Evil|2022|Horreur|Christian Tafdrup|7a6a40|100e0a
+Willie Dynamite|1974|Policier|Gilbert Moses|d87a1a|5a1a6a
+Babylon|2022|Drame|Damien Chazelle|e0a82a|5a0f10
+Lessons of Darkness|1992|Documentaire|Werner Herzog|d85a10|0a0604
+Kinds of Kindness|2024|Comédie noire|Yórgos Lánthimos|e0502a|1a2a4a
+Cinema Paradiso|1988|Drame|Giuseppe Tornatore|d8a050|2a3a5a
+Dìdi|2024|Comédie|Sean Wang|6ac0d0|d0607a
+Anemone|2025|Drame|Ronan Day-Lewis|7a8a7a|12181a
+Caught Stealing|2025|Thriller|Darren Aronofsky|e07a20|2a1008
+Stalker|1979|Science-fiction|Andreï Tarkovski|7a8a4a|1a1c10
+Bugonia|2025|Science-fiction|Yórgos Lánthimos|d8a820|1a3a2a
+Évanouis (Weapons)|2025|Horreur|Zach Cregger|3a5a7a|06080c
+Substitution (Bring Her Back)|2025|Horreur|Danny et Michael Philippou|5a8a80|0a1412
+The Fall|2006|Aventure|Tarsem Singh|e0601a|1a4a8a
+Elephant|2003|Drame|Gus Van Sant|8ab0d0|4a3a1a`;
+const $=id=>document.getElementById(id),K='journal-films';
+let films=D.split('\n').map(l=>{const p=l.split('|');return{t:p[0],y:p[1]||'',g:p[2]||'',r:p[3]||'',a:p[p.length-2]||'555a66',b:p[p.length-1]||'101216',v:false,n:0}}),f='t';
+try{const s=JSON.parse(localStorage.getItem(K));if(Array.isArray(s))films=s}catch(e){}
+films.forEach(x=>{if(x.t=='Dracula'&&!x.r){x.y='1992';x.g='Horreur';x.r='Francis Ford Coppola'}});
+films.forEach(x=>{if(x.t=='The Last Party'&&!x.r)Object.assign(x,{y:'1993',g:'Documentaire',r:'Mark Benjamin et Marc Levin'});if(x.t=='Les Potes du paradis')Object.assign(x,{t:'La Porte du paradis',y:'1980',g:'Western',r:'Michael Cimino',a:'c99a5b',b:'2a1c14'})});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(films))}catch(e){}};
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e};
+function fond(x){document.body.style.setProperty('--a','#'+x.a);document.body.style.setProperty('--b','#'+x.b)}
+function fiche(x){fond(x);$('dt').textContent=x.t;$('fiche').style.background=`linear-gradient(#000a,#000d),linear-gradient(#${x.a},#${x.b})`;
+$('di').replaceChildren(...['Réalisateur : '+(x.r||'non renseigné'),'Année de sortie : '+(x.y||'non renseignée'),'Genre : '+(x.g||'non renseigné'),'Ma note : '+(x.n?x.n.toLocaleString('fr')+' sur 5':'pas encore noté'),x.v?'✓ Vu':'À voir'].map(s=>el('p','',s)));$('fiche').showModal()}
+function draw(){
+const q=$('q').value.toLowerCase();$('l').textContent='';
+$('n').textContent=films.filter(x=>x.v).length+' vus sur '+films.length;
+$('dl').replaceChildren(...[...new Set(films.map(x=>x.r).filter(Boolean))].sort().map(r=>new Option(r)));
+films.forEach((x,i)=>{
+if((f=='v'&&!x.v)||(f=='a'&&x.v)||!(x.t+' '+x.r).toLowerCase().includes(q))return;
+const c=el('article'),p=el('button','p'),t=el('div','t'),s=el('div','s'),v=el('button','v'+(x.v?' on':''),x.v?'✓':''),d=el('button','x','Supprimer');
+p.style.background=`linear-gradient(#${x.a},#${x.b})`;if(/^\/[\w.-]+$/.test(x.p||''))p.style.backgroundImage=`url(https://image.tmdb.org/t/p/w154${x.p})`;p.ariaLabel='Fond de '+x.t;p.onclick=()=>fiche(x);
+c.onclick=e=>{if(!e.target.closest('button'))fiche(x)};
+t.append(el('h2','',x.t),el('small','',[x.y,x.g,x.r].filter(Boolean).join(', ')));
+for(let k=1;k<=5;k++){const b=el('button',k<=x.n?'f':k-.5==x.n?'h':'','★');b.ariaLabel=k+' sur 5';b.onclick=e=>{e.stopPropagation();x.n=x.n==k?k-.5:k;x.v=true;fond(x);save();draw()};s.append(b)}
+d.onclick=e=>{e.stopPropagation();if(d.textContent=='Supprimer'){d.textContent='Toucher encore pour supprimer';return}films.splice(i,1);save();draw()};
+t.append(s,d);v.ariaLabel=x.v?'Vu':'À voir';v.onclick=()=>{x.v=!x.v;if(!x.v)x.n=0;save();draw()};
+c.append(p,t,v);$('l').append(c)})}
+$('q').oninput=draw;
+document.querySelectorAll('#filtres button').forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll('#filtres button').forEach(o=>o.className=o==b?'on':'');draw()});
+$('add').onclick=()=>{const t=$('ft').value.trim();if(!t){$('ft').placeholder='Écris d’abord un titre';return}
+const x={t,g:$('fg').value.trim(),r:$('fr').value.trim(),y:$('fy').value,a:'555a66',b:'101216',v:false,n:0};films.unshift(x);save();['ft','fg','fr','fy'].forEach(i=>$(i).value='');draw()};
+$('exp').onclick=()=>{$('io').value=JSON.stringify(films);$('io').select();navigator.clipboard?.writeText($('io').value).then(()=>$('msg').textContent='Liste copiée',()=>$('msg').textContent='Copie le texte à la main')};
+$('imp').onclick=()=>{try{const s=JSON.parse($('io').value);if(!Array.isArray(s)||!s.every(x=>x&&typeof x.t=='string'&&/^[0-9a-f]{6}$/i.test(x.a+'')&&/^[0-9a-f]{6}$/i.test(x.b+'')))throw 0;films=s;save();draw();$('msg').textContent='Liste importée'}catch(e){$('msg').textContent='Ce texte n’est pas une liste valide'}};
+try{$('key').value=localStorage.getItem('tmdb')||''}catch(e){}
+const api=async(path,params)=>{const r=await fetch('https://api.themoviedb.org/3/'+path+'?'+new URLSearchParams({api_key:$('key').value.trim(),language:'fr-FR',...params}));if(!r.ok)throw r.status;return r.json()};
+const erreur=e=>{$('sm').textContent=e===401?'Clé refusée : vérifie que tu as copié la clé API.':'Connexion à TMDB impossible. Utilise le fichier téléchargé, avec internet.'};
+let enCours=false;
+async function affiches(){if(enCours||!$('key').value.trim())return;enCours=true;let n=0;
+try{for(const x of [...films]){if(x.p||x.t.includes('(série)'))continue;
+const m=(await api('search/movie',{query:x.t.replace(/ \(.*\)/,''),...(x.y?{year:x.y}:{})})).results[0];
+if(m?.poster_path){x.p=m.poster_path;if(++n%10==0){save();draw()}}}}catch(e){}
+if(n){save();draw()}enCours=false}
+async function chercher(){const query=$('sq').value.trim();if(!$('key').value.trim()||!query){$('sm').textContent='Il faut ta clé et un titre.';return}
+try{localStorage.setItem('tmdb',$('key').value.trim())}catch(e){}
+$('sm').textContent='Recherche…';$('res').textContent='';
+try{const l=(await api('search/movie',{query})).results.slice(0,8);affiches();$('sm').textContent=l.length?'Touche un film pour l’ajouter.':'Aucun film trouvé.';
+l.forEach(m=>{const b=el('button','',m.title+' ('+(m.release_date||'').slice(0,4)+')');b.style.cssText='width:100%;margin-bottom:6px';b.onclick=()=>ajouter(m.id);$('res').append(b)})}catch(e){erreur(e)}}
+async function ajouter(id){try{const m=await api('movie/'+id,{append_to_response:'credits'});const y=(m.release_date||'').slice(0,4);
+if(films.some(x=>x.t.toLowerCase()==m.title.toLowerCase()&&x.y==y)){$('sm').textContent='Ce film est déjà dans ta liste.';return}
+films.unshift({p:m.poster_path||'',t:m.title,y,g:m.genres[0]?.name||'',r:m.credits.crew.filter(c=>c.job=='Director').map(c=>c.name).join(' et '),a:'555a66',b:'101216',v:false,n:0});save();draw();$('sm').textContent=m.title+' est ajouté.'}catch(e){erreur(e)}}
+$('go').onclick=chercher;$('sq').onkeydown=e=>{if(e.key=='Enter')chercher()};
+draw();affiches();
+</script></body></html>
