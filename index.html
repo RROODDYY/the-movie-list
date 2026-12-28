@@ -29,7 +29,7 @@ article{display:flex;gap:12px;align-items:center;background:#ffffff14;border-rad
 dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
 dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),overlay .35s allow-discrete,display .35s allow-discrete}dialog{transform:translateY(32px) scale(.94)}dialog[open]{opacity:1;transform:none}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]{opacity:0;transform:translateY(32px) scale(.94)}dialog[open]::backdrop{opacity:0}}@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version synopsis</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version lecteur</p>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -48,6 +48,7 @@ dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cub
 <details><summary>Réglages</summary><input id="key" type="password" placeholder="Clé API" autocomplete="off"></details>
 </main>
 <dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><p id="syn" style="text-align:left;font-size:14px;line-height:1.5"></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
+<dialog id="video" aria-label="Bande-annonce" style="width:min(96vw,640px);padding:12px;background:#000"><iframe id="lecteur" title="Bande-annonce" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0"></iframe><p><a id="yt" target="_blank" rel="noopener" style="color:var(--or)">Ouvrir sur YouTube</a></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
 <script>
 const D=`The Odyssey|2026|Aventure|Christopher Nolan|4d6f8f|05070c
 The Monuments Men|2014|Guerre|George Clooney|b8943f|3d4a2a
@@ -193,7 +194,10 @@ async function bande(x){let url='https://www.youtube.com/results?search_query='+
 try{if($('key').value.trim()&&!x.t.includes('(série)')){const id=x.id||(await api('search/movie',{query:x.t.replace(/ \(.*\)/,''),...(x.y?{year:x.y}:{})})).results[0]?.id;
 if(id)for(const language of ['fr-FR','en-US']){const l=(await api('movie/'+id+'/videos',{language})).results.filter(v=>v.site=='YouTube'&&v.type=='Trailer');
 if(l.length){url='https://www.youtube.com/watch?v='+encodeURIComponent((l.find(v=>v.official)||l[0]).key);break}}}}catch(e){}
-location.href=url}
+const vid=url.split('watch?v=')[1];$('yt').href=url;$('lecteur').hidden=!vid;
+if(vid)$('lecteur').src='https://www.youtube-nocookie.com/embed/'+vid+'?autoplay=1&playsinline=1&rel=0';
+$('video').showModal()}
+$('video').onclose=()=>$('lecteur').removeAttribute('src');
 async function synopsis(x){const z=$('syn');z.textContent=x.s||'';if(x.s||x.t.includes('(série)'))return;
 if(!$('key').value.trim()){z.textContent='Synopsis : ajoute ta clé dans Réglages.';return}z.textContent='Chargement du synopsis…';
 try{const id=x.id||(await api('search/movie',{query:x.t.replace(/ \(.*\)/,''),...(x.y?{year:x.y}:{})})).results[0]?.id;let s='';
