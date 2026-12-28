@@ -8,7 +8,9 @@
 :root{color-scheme:dark;box-sizing:border-box;--or:#2fd48a;--a:#000;--b:#000;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100%;color:#fff;font:15px Montserrat,sans-serif;background:linear-gradient(var(--a),var(--b)) fixed var(--b)}
+@property --a{syntax:'<color>';inherits:true;initial-value:#000}
+body{margin:0;min-height:100vh;color:#fff;font:15px Montserrat,sans-serif;background:#000;transition:--a .5s ease}
+body::before{content:'';position:fixed;inset:0;height:100lvh;z-index:-1;pointer-events:none;background:linear-gradient(var(--a),#000)}
 main{max-width:520px;margin:auto;padding:16px}
 h1,h2{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:2px;margin:0}
 h1{font-size:40px;text-align:center}h2{font-size:22px}
@@ -27,7 +29,7 @@ article{display:flex;gap:12px;align-items:center;background:#ffffff14;border-rad
 dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
 dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),overlay .35s allow-discrete,display .35s allow-discrete}dialog{transform:translateY(32px) scale(.94)}dialog[open]{opacity:1;transform:none}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]{opacity:0;transform:translateY(32px) scale(.94)}dialog[open]::backdrop{opacity:0}}@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version classement</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version élan</p>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -152,11 +154,12 @@ $('car').replaceChildren(...cartes);place()}
 function place(){cartes.forEach((c,i)=>{const a=(angle+i*360/cartes.length)*Math.PI/180,x=Math.sin(a)*150,z=Math.cos(a)*150,face=(z+150)/300;
 let o=z>=0?.55+.45*z/150:.35;if(x<0)o*=1+x/150*.9;
 c.style.transform=`translate3d(${x}px,0,${z}px) scale(${.65+.35*face})`;c.style.opacity=o;c.style.filter=z<0?'blur(2px) brightness(.6)':'none';c.style.zIndex=Math.round(z+200)})}
-function tourne(t){const dt=Math.min(t-avant,50);avant=t;if(glisse===null&&!calme){angle+=dt*.009;place()}requestAnimationFrame(tourne)}
+let elan=0,bouge=0;
+function tourne(t){const dt=Math.max(0,Math.min(t-avant,50));avant=t;if(glisse===null&&!calme){angle+=dt*(.009+elan);elan*=Math.pow(.998,dt);place()}requestAnimationFrame(tourne)}
 requestAnimationFrame(tourne);
-$('car').onpointerdown=e=>{glisse=e.clientX;$('car').setPointerCapture(e.pointerId)};
-$('car').onpointermove=e=>{if(glisse===null)return;angle+=(e.clientX-glisse)*.4;glisse=e.clientX;place()};
-$('car').onpointerup=$('car').onpointercancel=()=>{glisse=null};
+$('car').onpointerdown=e=>{glisse=e.clientX;elan=0;$('car').setPointerCapture(e.pointerId)};
+$('car').onpointermove=e=>{if(glisse===null)return;const d=(e.clientX-glisse)*.5;angle+=d;elan=Math.max(-.8,Math.min(.8,d/10));bouge=performance.now();glisse=e.clientX;place()};
+$('car').onpointerup=$('car').onpointercancel=()=>{glisse=null;if(performance.now()-bouge>100)elan=0};
 function draw(){carrousel();
 const q=$('q').value.toLowerCase();$('l').textContent='';
 $('n').textContent=films.filter(x=>x.v).length+' vus sur '+films.length;
