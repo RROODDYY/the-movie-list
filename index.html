@@ -29,7 +29,7 @@ article{display:flex;gap:12px;align-items:center;background:#ffffff14;border-rad
 dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
 dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),overlay .35s allow-discrete,display .35s allow-discrete}dialog{transform:translateY(32px) scale(.94)}dialog[open]{opacity:1;transform:none}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]{opacity:0;transform:translateY(32px) scale(.94)}dialog[open]::backdrop{opacity:0}}@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version élan</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version synopsis</p>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -39,7 +39,7 @@ dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cub
 <div class="row"><button id="go" class="on">Chercher</button></div><p id="sm" aria-live="polite"></p><div id="res"></div>
 </details>
 <input id="q" placeholder="Chercher un titre ou un réalisateur">
-<div class="row" id="filtres"><button data-f="t" class="on">Tous</button><button data-f="v">Vus</button><button data-f="a">À voir</button></div>
+<div class="row" id="filtres"><button data-f="a" class="on">À voir</button><button data-f="v">Vus</button></div>
 <div id="car" aria-hidden="true" style="position:relative;height:180px;overflow:hidden;perspective:900px;touch-action:pan-y;margin-bottom:10px"></div>
 <div id="l"></div>
 <details><summary>Sauvegarde de secours</summary>
@@ -47,7 +47,7 @@ dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cub
 <div class="row"><button id="exp">Afficher ma liste</button><button id="imp">Importer ce texte</button></div><p id="msg" aria-live="polite"></p></details>
 <details><summary>Réglages</summary><input id="key" type="password" placeholder="Clé API" autocomplete="off"></details>
 </main>
-<dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><form method="dialog"><button class="on">Fermer</button></form></dialog>
+<dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><p id="syn" style="text-align:left;font-size:14px;line-height:1.5"></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
 <script>
 const D=`The Odyssey|2026|Aventure|Christopher Nolan|4d6f8f|05070c
 The Monuments Men|2014|Guerre|George Clooney|b8943f|3d4a2a
@@ -131,7 +131,7 @@ Substitution (Bring Her Back)|2025|Horreur|Danny et Michael Philippou|5a8a80|0a1
 The Fall|2006|Aventure|Tarsem Singh|e0601a|1a4a8a
 Elephant|2003|Drame|Gus Van Sant|8ab0d0|4a3a1a`;
 const $=id=>document.getElementById(id),K='journal-films';
-let films=D.split('\n').map(l=>{const p=l.split('|');return{t:p[0],y:p[1]||'',g:p[2]||'',r:p[3]||'',a:p[p.length-2]||'555a66',b:p[p.length-1]||'101216',v:false,n:0}}),f='t';
+let films=D.split('\n').map(l=>{const p=l.split('|');return{t:p[0],y:p[1]||'',g:p[2]||'',r:p[3]||'',a:p[p.length-2]||'555a66',b:p[p.length-1]||'101216',v:false,n:0}}),f='a';
 try{const s=JSON.parse(localStorage.getItem(K));if(Array.isArray(s))films=s}catch(e){}
 films.forEach(x=>{if(x.t=='Dracula'&&!x.r){x.y='1992';x.g='Horreur';x.r='Francis Ford Coppola'}});
 films.forEach(x=>{if(x.t=='The Last Party'&&!x.r)Object.assign(x,{y:'1993',g:'Documentaire',r:'Mark Benjamin et Marc Levin'});if(x.t=='Les Potes du paradis')Object.assign(x,{t:'La Porte du paradis',y:'1980',g:'Western',r:'Michael Cimino',a:'c99a5b',b:'2a1c14'})});
@@ -145,7 +145,7 @@ for(let i=0;i<d.length;i+=4){const [r,v,b]=[d[i],d[i+1],d[i+2]],max=Math.max(r,v
 const [w,r,v,b]=Object.values(s).sort((a,b)=>b[0]-a[0])[0];mettre(`rgb(${[r,v,b].map(c=>Math.round(c/w*.75))})`)}catch(e){}};
 im.src='https://image.tmdb.org/t/p/w92'+x.p}
 function fiche(x){fond(x);$('dt').textContent=x.t;$('fiche').style.background=`linear-gradient(#000a,#000d),linear-gradient(var(--a),var(--b))`;
-$('di').replaceChildren(...['Réalisateur : '+(x.r||'non renseigné'),'Année de sortie : '+(x.y||'non renseignée'),'Genre : '+(x.g||'non renseigné'),'Ma note : '+(x.n?x.n.toLocaleString('fr')+' sur 5':'pas encore noté'),x.v?'✓ Vu':'À voir'].map(s=>el('p','',s)));$('fiche').showModal()}
+$('di').replaceChildren(...['Réalisateur : '+(x.r||'non renseigné'),'Année de sortie : '+(x.y||'non renseignée'),'Genre : '+(x.g||'non renseigné'),'Ma note : '+(x.n?x.n.toLocaleString('fr')+' sur 5':'pas encore noté'),x.v?'✓ Vu':'À voir'].map(s=>el('p','',s)));$('fiche').showModal();synopsis(x)}
 let cartes=[],cle='',angle=0,glisse=null,avant=0;
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function carrousel(){const l=[...films].sort((a,b)=>!!b.p-!!a.p).slice(0,10),k=JSON.stringify(l.map(x=>[x.t,x.p]));if(k==cle)return;cle=k;
@@ -165,7 +165,7 @@ const q=$('q').value.toLowerCase();$('l').textContent='';
 $('n').textContent=films.filter(x=>x.v).length+' vus sur '+films.length;
 $('dl').replaceChildren(...[...new Set(films.map(x=>x.r).filter(Boolean))].sort().map(r=>new Option(r)));
 (f=='v'?[...films].sort((a,b)=>b.n-a.n):films).forEach(x=>{
-if((f=='v'&&!x.v)||(f=='a'&&x.v)||!(x.t+' '+x.r).toLowerCase().includes(q))return;
+if((!q&&(f=='v'?!x.v:x.v))||!(x.t+' '+x.r).toLowerCase().includes(q))return;
 const c=el('article'),p=el('button','p'),t=el('div','t'),s=el('div','s'),v=el('button','v'+(x.v?' on':'')),d=el('button','x','Supprimer');
 p.style.background=`linear-gradient(#${x.a},#${x.b})`;if(/^\/[\w.-]+$/.test(x.p||''))p.style.backgroundImage=`url(https://image.tmdb.org/t/p/w154${x.p})`;p.textContent='▶';p.ariaLabel='Bande-annonce de '+x.t;p.onclick=()=>bande(x);
 c.onclick=e=>{if(!e.target.closest('button'))fiche(x)};
@@ -194,6 +194,11 @@ try{if($('key').value.trim()&&!x.t.includes('(série)')){const id=x.id||(await a
 if(id)for(const language of ['fr-FR','en-US']){const l=(await api('movie/'+id+'/videos',{language})).results.filter(v=>v.site=='YouTube'&&v.type=='Trailer');
 if(l.length){url='https://www.youtube.com/watch?v='+encodeURIComponent((l.find(v=>v.official)||l[0]).key);break}}}}catch(e){}
 location.href=url}
+async function synopsis(x){const z=$('syn');z.textContent=x.s||'';if(x.s||x.t.includes('(série)'))return;
+if(!$('key').value.trim()){z.textContent='Synopsis : ajoute ta clé dans Réglages.';return}z.textContent='Chargement du synopsis…';
+try{const id=x.id||(await api('search/movie',{query:x.t.replace(/ \(.*\)/,''),...(x.y?{year:x.y}:{})})).results[0]?.id;let s='';
+if(id)s=(await api('movie/'+id,{})).overview||(await api('movie/'+id,{language:'en-US'})).overview||'';
+if(s){x.s=s;save()}if(choisi===x)z.textContent=s||'Pas de synopsis disponible.'}catch(e){if(choisi===x)z.textContent='Synopsis indisponible pour le moment.'}}
 async function chercher(){const query=$('sq').value.trim();if(!$('key').value.trim()||!query){$('sm').textContent='Il faut un titre, et ta clé dans Réglages en bas de page.';return}
 try{localStorage.setItem('tmdb',$('key').value.trim())}catch(e){}
 $('sm').textContent='Recherche…';$('res').textContent='';
