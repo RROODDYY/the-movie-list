@@ -26,13 +26,13 @@ article{display:flex;gap:12px;align-items:center;background:#ffffff14;border-rad
 .x{border:0;background:none;color:#ccc;font-size:12px;padding:4px}
 dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version tic rond</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version clé en bas</p>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
 <div class="row"><button id="add" class="on">Ajouter</button></div></details>
 <details><summary>Chercher un nouveau film</summary>
-<input id="key" type="password" placeholder="Clé API" autocomplete="off"><input id="sq" type="search" placeholder="Titre du film">
+<input id="sq" type="search" placeholder="Titre du film">
 <div class="row"><button id="go" class="on">Chercher</button></div><p id="sm" aria-live="polite"></p><div id="res"></div>
 </details>
 <input id="q" placeholder="Chercher un titre ou un réalisateur">
@@ -42,6 +42,7 @@ dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius
 <details><summary>Sauvegarde de secours</summary>
 <textarea id="io" rows="4" placeholder="Ta liste en texte"></textarea>
 <div class="row"><button id="exp">Afficher ma liste</button><button id="imp">Importer ce texte</button></div><p id="msg" aria-live="polite"></p></details>
+<details><summary>Réglages</summary><input id="key" type="password" placeholder="Clé API" autocomplete="off"></details>
 </main>
 <dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><form method="dialog"><button class="on">Fermer</button></form></dialog>
 <script>
@@ -189,7 +190,7 @@ try{if($('key').value.trim()&&!x.t.includes('(série)')){const id=x.id||(await a
 if(id)for(const language of ['fr-FR','en-US']){const l=(await api('movie/'+id+'/videos',{language})).results.filter(v=>v.site=='YouTube'&&v.type=='Trailer');
 if(l.length){url='https://www.youtube.com/watch?v='+encodeURIComponent((l.find(v=>v.official)||l[0]).key);break}}}}catch(e){}
 location.href=url}
-async function chercher(){const query=$('sq').value.trim();if(!$('key').value.trim()||!query){$('sm').textContent='Il faut ta clé et un titre.';return}
+async function chercher(){const query=$('sq').value.trim();if(!$('key').value.trim()||!query){$('sm').textContent='Il faut un titre, et ta clé dans Réglages en bas de page.';return}
 try{localStorage.setItem('tmdb',$('key').value.trim())}catch(e){}
 $('sm').textContent='Recherche…';$('res').textContent='';
 try{const l=(await api('search/movie',{query})).results.slice(0,8);affiches();$('sm').textContent=l.length?'Touche un film pour l’ajouter.':'Aucun film trouvé.';
@@ -197,6 +198,7 @@ l.forEach(m=>{const b=el('button','',m.title+' ('+(m.release_date||'').slice(0,4
 async function ajouter(id){try{const m=await api('movie/'+id,{append_to_response:'credits'});const y=(m.release_date||'').slice(0,4);
 if(films.some(x=>x.t.toLowerCase()==m.title.toLowerCase()&&x.y==y)){$('sm').textContent='Ce film est déjà dans ta liste.';return}
 films.unshift({id:m.id,p:m.poster_path||'',t:m.title,y,g:m.genres[0]?.name||'',r:m.credits.crew.filter(c=>c.job=='Director').map(c=>c.name).join(' et '),a:'555a66',b:'101216',v:false,n:0});save();draw();$('sm').textContent=m.title+' est ajouté.'}catch(e){erreur(e)}}
+$('key').onchange=()=>{try{localStorage.setItem('tmdb',$('key').value.trim())}catch(e){}affiches()};
 $('go').onclick=chercher;$('sq').onkeydown=e=>{if(e.key=='Enter')chercher()};
 draw();affiches();
 </script></body></html>
