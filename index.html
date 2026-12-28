@@ -27,7 +27,7 @@ article{display:flex;gap:12px;align-items:center;background:#ffffff14;border-rad
 dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
 dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),overlay .35s allow-discrete,display .35s allow-discrete}dialog{transform:translateY(32px) scale(.94)}dialog[open]{opacity:1;transform:none}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]{opacity:0;transform:translateY(32px) scale(.94)}dialog[open]::backdrop{opacity:0}}@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version fiche douce</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version classement</p>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -161,14 +161,14 @@ function draw(){carrousel();
 const q=$('q').value.toLowerCase();$('l').textContent='';
 $('n').textContent=films.filter(x=>x.v).length+' vus sur '+films.length;
 $('dl').replaceChildren(...[...new Set(films.map(x=>x.r).filter(Boolean))].sort().map(r=>new Option(r)));
-films.forEach((x,i)=>{
+(f=='v'?[...films].sort((a,b)=>b.n-a.n):films).forEach(x=>{
 if((f=='v'&&!x.v)||(f=='a'&&x.v)||!(x.t+' '+x.r).toLowerCase().includes(q))return;
 const c=el('article'),p=el('button','p'),t=el('div','t'),s=el('div','s'),v=el('button','v'+(x.v?' on':'')),d=el('button','x','Supprimer');
 p.style.background=`linear-gradient(#${x.a},#${x.b})`;if(/^\/[\w.-]+$/.test(x.p||''))p.style.backgroundImage=`url(https://image.tmdb.org/t/p/w154${x.p})`;p.textContent='▶';p.ariaLabel='Bande-annonce de '+x.t;p.onclick=()=>bande(x);
 c.onclick=e=>{if(!e.target.closest('button'))fiche(x)};
 t.append(el('h2','',x.t),el('small','',[x.y,x.g,x.r].filter(Boolean).join(', ')));
 for(let k=1;k<=5;k++){const b=el('button',k<=x.n?'f':k-.5==x.n?'h':'','★');b.ariaLabel=k+' sur 5';b.onclick=e=>{e.stopPropagation();x.n=x.n==k?k-.5:k;x.v=true;fond(x);save();draw()};s.append(b)}
-d.onclick=e=>{e.stopPropagation();if(d.textContent=='Supprimer'){d.textContent='Toucher encore pour supprimer';return}films.splice(i,1);save();draw()};
+d.onclick=e=>{e.stopPropagation();if(d.textContent=='Supprimer'){d.textContent='Toucher encore pour supprimer';return}films.splice(films.indexOf(x),1);save();draw()};
 t.append(s,d);v.ariaLabel=x.v?'Vu':'À voir';v.onclick=()=>{x.v=!x.v;if(!x.v)x.n=0;save();draw()};
 c.append(p,t,v);$('l').append(c)})}
 $('q').oninput=draw;
