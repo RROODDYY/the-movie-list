@@ -29,8 +29,9 @@ article{display:flex;gap:12px;align-items:center;background:#ffffff14;border-rad
 dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius:16px;padding:20px;text-align:center}dialog::backdrop{background:#000b}dialog p{margin:10px 0}
 dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),overlay .35s allow-discrete,display .35s allow-discrete}dialog{transform:translateY(32px) scale(.94)}dialog[open]{opacity:1;transform:none}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]{opacity:0;transform:translateY(32px) scale(.94)}dialog[open]::backdrop{opacity:0}}@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
 select{font:inherit;color:#fff;background:#111;border:1px solid #fff3;border-radius:10px;padding:10px}
+.s .c{color:#ff4d6d}.s .bat{display:inline-block;animation:bat .8s ease}@keyframes bat{15%{transform:scale(1.6)}30%{transform:scale(1)}45%{transform:scale(1.4)}70%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.s .bat{animation:none}}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version suspense</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version cœur</p>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -178,7 +179,7 @@ c.onclick=e=>{if(!e.target.closest('button'))fiche(x)};
 t.append(el('h2','',x.t),el('small','',[x.y,x.g,x.r].filter(Boolean).join(', ')));
 for(let k=1;k<=5;k++){const b=el('button',k<=x.n?'f':k-.5==x.n?'h':'','★');b.ariaLabel=k+' sur 5';b.onclick=e=>{e.stopPropagation();x.n=x.n==k?k-.5:k;if(!x.v)x.d=jour();x.v=true;fond(x);save();draw()};s.append(b)}
 d.onclick=e=>{e.stopPropagation();if(d.textContent=='Supprimer'){d.textContent='Toucher encore pour supprimer';return}films.splice(films.indexOf(x),1);save();draw()};
-const h=el('button',x.c?'f':'',x.c?'♥':'♡');h.ariaLabel='Coup de cœur';h.ariaPressed=!!x.c;h.onclick=()=>{x.c=!x.c;save();draw()};s.append(h);t.append(s,d);v.ariaLabel=x.v?'Vu':'À voir';v.onclick=()=>{x.v=!x.v;if(x.v)x.d=jour();else{x.n=0;delete x.d}save();draw()};
+const h=el('button',x.c?(x===aime?'c bat':'c'):'',x.c?'♥':'♡');if(x===aime)aime=null;h.ariaLabel='Coup de cœur';h.ariaPressed=!!x.c;h.onclick=()=>{x.c=!x.c;aime=x.c?x:null;save();draw()};s.append(h);t.append(s,d);v.ariaLabel=x.v?'Vu':'À voir';v.onclick=()=>{x.v=!x.v;if(x.v)x.d=jour();else{x.n=0;delete x.d}save();draw()};
 c.append(p,t,v);$('l').append(c)})}
 $('q').oninput=draw;
 document.querySelectorAll('#filtres button').forEach(b=>b.onclick=()=>{f=b.dataset.f;document.querySelectorAll('#filtres button').forEach(o=>o.className=o==b?'on':'');draw()});
@@ -208,6 +209,7 @@ if(!$('key').value.trim()){z.textContent='Synopsis : ajoute ta clé dans Réglag
 try{const id=x.id||(await api('search/movie',{query:x.t.replace(/ \(.*\)/,''),...(x.y?{year:x.y}:{})})).results[0]?.id;let s='';
 if(id)s=(await api('movie/'+id,{})).overview||(await api('movie/'+id,{language:'en-US'})).overview||'';
 if(s){x.s=s;save()}if(choisi===x)z.textContent=s||'Pas de synopsis disponible.'}catch(e){if(choisi===x)z.textContent='Synopsis indisponible pour le moment.'}}
+let aime=null;
 function jour(){return new Date().toLocaleDateString('sv')}
 async function plateformes(x){const z=$('ou');z.textContent='';if(!$('key').value.trim()||x.t.includes('(série)'))return;
 try{const id=x.id||(await api('search/movie',{query:x.t.replace(/ \(.*\)/,''),...(x.y?{year:x.y}:{})})).results[0]?.id;if(!id)return;
