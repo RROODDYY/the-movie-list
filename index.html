@@ -30,7 +30,7 @@ dialog{width:min(90vw,380px);color:#fff;border:1px solid var(--or);border-radius
 dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1),overlay .35s allow-discrete,display .35s allow-discrete}dialog{transform:translateY(32px) scale(.94)}dialog[open]{opacity:1;transform:none}dialog[open]::backdrop{opacity:1}@starting-style{dialog[open]{opacity:0;transform:translateY(32px) scale(.94)}dialog[open]::backdrop{opacity:0}}@media(prefers-reduced-motion:reduce){dialog,dialog::backdrop{transition:none}}
 select{font:inherit;color:#fff;background:#111;border:1px solid #fff3;border-radius:10px;padding:10px}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version 5 nouveautés</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version suspense</p>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -52,6 +52,7 @@ select{font:inherit;color:#fff;background:#111;border:1px solid #fff3;border-rad
 <details><summary>Réglages</summary><input id="key" type="password" placeholder="Clé API" autocomplete="off"></details>
 </main>
 <dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><p id="ou" style="font-size:14px"></p><p id="syn" style="text-align:left;font-size:14px;line-height:1.5"></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
+<dialog id="tirage" aria-label="Tirage au sort"><p>Ce soir, ce sera…</p><div id="tp" style="width:140px;height:210px;margin:0 auto;border-radius:12px;border:2px solid var(--or);background-size:cover"></div><h2 id="tt" style="margin-top:12px;min-height:52px"></h2></dialog>
 <dialog id="video" aria-label="Bande-annonce" style="width:min(96vw,640px);padding:12px;background:#000"><iframe id="lecteur" title="Bande-annonce" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0"></iframe><p><a id="yt" target="_blank" rel="noopener" style="color:var(--or)">Ouvrir sur YouTube</a></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
 <script>
 const D=`The Odyssey|2026|Aventure|Christopher Nolan|4d6f8f|05070c
@@ -214,11 +215,18 @@ const fr=(await api('movie/'+id+'/watch/providers',{})).results.FR||{};if(choisi
 const noms=l=>[...new Set((l||[]).map(p=>p.provider_name))].slice(0,4).join(', ');
 const a=noms(fr.flatrate),b=noms([...(fr.rent||[]),...(fr.buy||[])]);
 z.textContent=(a?'Abonnement : '+a+'. ':'')+(b?'Location ou achat : '+b+'.':'')||'Aucune plateforme trouvée en France.';if(a||b)z.textContent+=' (source JustWatch)'}catch(e){}}
-$('soir').onclick=()=>{const g=$('gs').value,l=films.filter(x=>!x.v&&(!g||x.g==g));if(l.length)fiche(l[Math.random()*l.length|0]);else $('soir').textContent='Rien à voir dans ce genre'};
+$('soir').onclick=()=>{const g=$('gs').value,l=films.filter(x=>!x.v&&(!g||x.g==g));if(l.length)suspense(l);else $('soir').textContent='Rien à voir dans ce genre'};
 $('gs').onchange=()=>{$('soir').textContent='Ce soir, je regarde quoi ?'};
 $('per').onchange=()=>draw();
 $('tel').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(films)],{type:'application/json'}));a.download='movie-list-'+jour()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('fi').onchange=async()=>{const file=$('fi').files[0];if(!file)return;$('io').value=await file.text();$('imp').click();$('fi').value=''};
+function suspense(l){const gagnant=l[Math.random()*l.length|0];if(calme){fiche(gagnant);return}
+const d=$('tirage'),tp=$('tp');let i=0,avant;
+const montre=x=>{tp.style.background=`linear-gradient(#${x.a},#${x.b})`;if(/^\/[\w.-]+$/.test(x.p||'')){tp.style.backgroundImage=`url(https://image.tmdb.org/t/p/w185${x.p})`;tp.style.backgroundSize='cover'}$('tt').textContent=x.t};
+d.showModal();
+const pas=()=>{if(!d.open)return;if(i<22){let x;do{x=l[Math.random()*l.length|0]}while(l.length>1&&x===avant);avant=x;montre(x);tp.animate([{transform:'scale(.92)'},{transform:'none'}],90);setTimeout(pas,60+i*i*.7);i++;return}
+$('tt').textContent='…';tp.animate([{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'}],{duration:120,iterations:6,direction:'alternate'});
+setTimeout(()=>{if(!d.open)return;montre(gagnant);navigator.vibrate?.(80);tp.animate([{transform:'scale(1.25)'},{transform:'none'}],400);setTimeout(()=>{if(d.open){d.close();fiche(gagnant)}},1100)},750)};pas()}
 async function chercher(){const query=$('sq').value.trim();if(!$('key').value.trim()||!query){$('sm').textContent='Il faut un titre, et ta clé dans Réglages en bas de page.';return}
 try{localStorage.setItem('tmdb',$('key').value.trim())}catch(e){}
 $('sm').textContent='Recherche…';$('res').textContent='';
