@@ -32,7 +32,7 @@ select{font:inherit;color:#fff;background:#111;border:1px solid #fff3;border-rad
 .s .c{color:#ff4d6d}.s .bat{display:inline-block;animation:bat .8s ease}@keyframes bat{15%{transform:scale(1.6)}30%{transform:scale(1)}45%{transform:scale(1.4)}70%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.s .bat{animation:none}}
 .s svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2}.s .c svg{fill:currentColor}#filtres svg{width:14px;height:14px;vertical-align:-2px;fill:currentColor}
 </style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version cœur rond</p>
+<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version recherche propre</p>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -53,7 +53,7 @@ select{font:inherit;color:#fff;background:#111;border:1px solid #fff3;border-rad
 <div class="row"><button id="exp">Afficher ma liste</button><button id="imp">Importer ce texte</button></div><p id="msg" aria-live="polite"></p></details>
 <details><summary>Réglages</summary><input id="key" type="password" placeholder="Clé API" autocomplete="off"></details>
 </main>
-<dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><p id="ou" style="font-size:14px"></p><p id="syn" style="text-align:left;font-size:14px;line-height:1.5"></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
+<dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><p id="ou" style="font-size:14px"></p><p id="syn" style="text-align:left;font-size:14px;line-height:1.5"></p><p><button id="ba">▶ Voir la bande-annonce</button></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
 <dialog id="tirage" aria-label="Tirage au sort"><p>Ce soir, ce sera…</p><div id="tp" style="width:140px;height:210px;margin:0 auto;border-radius:12px;border:2px solid var(--or);background-size:cover"></div><h2 id="tt" style="margin-top:12px;min-height:52px"></h2></dialog>
 <dialog id="video" aria-label="Bande-annonce" style="width:min(96vw,640px);padding:12px;background:#000"><iframe id="lecteur" title="Bande-annonce" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;aspect-ratio:16/9;border:0"></iframe><p><a id="yt" target="_blank" rel="noopener" style="color:var(--or)">Ouvrir sur YouTube</a></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
 <script>
@@ -153,21 +153,22 @@ for(let i=0;i<d.length;i+=4){const [r,v,b]=[d[i],d[i+1],d[i+2]],max=Math.max(r,v
 const [w,r,v,b]=Object.values(s).sort((a,b)=>b[0]-a[0])[0];mettre(`rgb(${[r,v,b].map(c=>Math.round(c/w*.75))})`)}catch(e){}};
 im.src='https://image.tmdb.org/t/p/w92'+x.p}
 function fiche(x){fond(x);$('dt').textContent=x.t;$('fiche').style.background=`linear-gradient(#000a,#000d),linear-gradient(var(--a),var(--b))`;
-$('di').replaceChildren(...['Réalisateur : '+(x.r||'non renseigné'),'Année de sortie : '+(x.y||'non renseignée'),'Genre : '+(x.g||'non renseigné'),'Ma note : '+(x.n?x.n.toLocaleString('fr')+' sur 5':'pas encore noté'),x.v?'✓ Vu'+(x.d?' le '+x.d.split('-').reverse().join('/'):''):'À voir'].map(s=>el('p','',s)));$('fiche').showModal();synopsis(x);plateformes(x)}
+$('di').replaceChildren(...['Réalisateur : '+(x.r||'non renseigné'),'Année de sortie : '+(x.y||'non renseignée'),'Genre : '+(x.g||'non renseigné'),'Ma note : '+(x.n?x.n.toLocaleString('fr')+' sur 5':'pas encore noté'),x.v?'✓ Vu'+(x.d?' le '+x.d.split('-').reverse().join('/'):''):'À voir'].map(s=>el('p','',s)));$('ba').onclick=()=>{$('fiche').close();bande(x)};$('fiche').showModal();synopsis(x);plateformes(x)}
 let cartes=[],cle='',angle=0,glisse=null,avant=0;
 const calme=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function carrousel(){const l=[...films].sort((a,b)=>!!b.p-!!a.p).slice(0,10),k=JSON.stringify(l.map(x=>[x.t,x.p]));if(k==cle)return;cle=k;
-cartes=l.map(x=>{const c=el('div','',x.p?'':x.t);c.style.cssText='position:absolute;left:50%;top:27px;margin-left:-42px;width:84px;height:126px;border-radius:8px;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:11px;padding:6px;background-size:cover';c.style.background=`linear-gradient(#${x.a},#${x.b})`;if(/^\/[\w.-]+$/.test(x.p||'')){c.style.backgroundImage=`url(https://image.tmdb.org/t/p/w185${x.p})`;c.style.backgroundSize='cover'}return c});
+cartes=l.map(x=>{const c=el('div','',x.p?'':x.t);c.dataset.t=x.t;c.style.cssText='position:absolute;left:50%;top:27px;margin-left:-42px;width:84px;height:126px;border-radius:8px;display:flex;align-items:flex-end;justify-content:center;text-align:center;font-size:11px;padding:6px;background-size:cover';c.style.background=`linear-gradient(#${x.a},#${x.b})`;if(/^\/[\w.-]+$/.test(x.p||'')){c.style.backgroundImage=`url(https://image.tmdb.org/t/p/w185${x.p})`;c.style.backgroundSize='cover'}return c});
 $('car').replaceChildren(...cartes);place()}
 function place(){cartes.forEach((c,i)=>{const a=(angle+i*360/cartes.length)*Math.PI/180,x=Math.sin(a)*150,z=Math.cos(a)*150,face=(z+150)/300;
 let o=z>=0?.55+.45*z/150:.35;if(x<0)o*=1+x/150*.9;
 c.style.transform=`translate3d(${x}px,0,${z}px) scale(${.65+.35*face})`;c.style.opacity=o;c.style.filter=z<0?'blur(2px) brightness(.6)':'none';c.style.zIndex=Math.round(z+200)})}
 let elan=0,bouge=0;
-function tourne(t){const dt=Math.max(0,Math.min(t-avant,50));avant=t;if(glisse===null&&!calme){angle+=dt*(.009+elan);elan*=Math.pow(.998,dt);place()}requestAnimationFrame(tourne)}
+function tourne(t){const dt=Math.max(0,Math.min(t-avant,50));avant=t;if(glisse===null&&!calme&&!$('fiche').open){angle+=dt*(.009+elan);elan*=Math.pow(.998,dt);place()}requestAnimationFrame(tourne)}
 requestAnimationFrame(tourne);
-$('car').onpointerdown=e=>{glisse=e.clientX;elan=0;$('car').setPointerCapture(e.pointerId)};
+let appui;
+$('car').onpointerdown=e=>{appui={x:e.clientX,y:e.clientY,t:e.target.dataset.t};glisse=e.clientX;elan=0;$('car').setPointerCapture(e.pointerId)};
 $('car').onpointermove=e=>{if(glisse===null)return;const d=(e.clientX-glisse)*.5;angle+=d;elan=Math.max(-.8,Math.min(.8,d/10));bouge=performance.now();glisse=e.clientX;place()};
-$('car').onpointerup=$('car').onpointercancel=()=>{glisse=null;if(performance.now()-bouge>100)elan=0};
+$('car').onpointerup=$('car').onpointercancel=e=>{glisse=null;if(performance.now()-bouge>100)elan=0;if(e.type=='pointerup'&&appui?.t&&Math.hypot(e.clientX-appui.x,e.clientY-appui.y)<10){elan=0;const x=films.find(f=>f.t==appui.t);if(x)fiche(x)}};
 function draw(){carrousel();$('per').hidden=f!='v';const g=$('gs').value;$('gs').replaceChildren(new Option('Tous genres',''),...[...new Set(films.filter(x=>!x.v&&x.g).map(x=>x.g))].sort().map(n=>new Option(n)));$('gs').value=g;if($('gs').selectedIndex<0)$('gs').value='';
 const q=$('q').value.toLowerCase();$('l').textContent='';
 $('n').textContent=films.filter(x=>x.v).length+' vus sur '+films.length;
@@ -238,7 +239,7 @@ try{const l=(await api('search/movie',{query})).results.slice(0,8);affiches();$(
 l.forEach(m=>{const b=el('button','',m.title+' ('+(m.release_date||'').slice(0,4)+')');b.style.cssText='width:100%;margin-bottom:6px';b.onclick=()=>ajouter(m.id);$('res').append(b)})}catch(e){erreur(e)}}
 async function ajouter(id){try{const m=await api('movie/'+id,{append_to_response:'credits'});const y=(m.release_date||'').slice(0,4);
 if(films.some(x=>x.t.toLowerCase()==m.title.toLowerCase()&&x.y==y)){$('sm').textContent='Ce film est déjà dans ta liste.';return}
-films.unshift({id:m.id,p:m.poster_path||'',t:m.title,y,g:m.genres[0]?.name||'',r:m.credits.crew.filter(c=>c.job=='Director').map(c=>c.name).join(' et '),a:'555a66',b:'101216',v:false,n:0});save();draw();$('sm').textContent=m.title+' est ajouté.'}catch(e){erreur(e)}}
+films.unshift({id:m.id,p:m.poster_path||'',t:m.title,y,g:m.genres[0]?.name||'',r:m.credits.crew.filter(c=>c.job=='Director').map(c=>c.name).join(' et '),a:'555a66',b:'101216',v:false,n:0});save();draw();$('res').textContent='';$('sq').value='';$('sm').textContent=m.title+' est ajouté.'}catch(e){erreur(e)}}
 $('key').onchange=()=>{try{localStorage.setItem('tmdb',$('key').value.trim())}catch(e){}affiches()};
 $('go').onclick=chercher;$('sq').onkeydown=e=>{if(e.key=='Enter')chercher()};
 draw();affiches();
