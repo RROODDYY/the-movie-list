@@ -31,8 +31,8 @@ dialog,dialog::backdrop{opacity:0;transition:opacity .3s ease,transform .35s cub
 select{font:inherit;color:#fff;background:#111;border:1px solid #fff3;border-radius:10px;padding:10px}
 .s .c{color:#ff4d6d}.s .bat{display:inline-block;animation:bat .8s ease}@keyframes bat{15%{transform:scale(1.6)}30%{transform:scale(1)}45%{transform:scale(1.4)}70%{transform:scale(1)}}@media(prefers-reduced-motion:reduce){.s .bat{animation:none}}
 .s svg{width:22px;height:22px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2}.s .c svg{fill:currentColor}#filtres svg{width:14px;height:14px;vertical-align:-2px;fill:currentColor}
-</style></head><body><main>
-<h1>The Movie List</h1><p style="text-align:center;margin:0;font-size:12px">version recherche propre</p>
+</style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#000000"><link rel="icon" href="icon-192.png"></head><body><main>
+<h1>The Movie List</h1><div id="rappel" hidden style="text-align:center;margin:8px 0"><p>Pense à sauvegarder ta liste.</p><button id="sauver" class="on">Télécharger maintenant</button></div>
 <p id="n" hidden></p>
 <details><summary>Ajouter un film</summary>
 <input id="ft" placeholder="Titre"><input id="fg" placeholder="Genre"><input id="fr" list="dl" placeholder="Réalisateur"><datalist id="dl"></datalist><input id="fy" type="number" placeholder="Année">
@@ -223,7 +223,7 @@ z.textContent=(a?'Abonnement : '+a+'. ':'')+(b?'Location ou achat : '+b+'.':'')|
 $('soir').onclick=()=>{const g=$('gs').value,l=films.filter(x=>!x.v&&(!g||x.g==g));if(l.length)suspense(l);else $('soir').textContent='Rien à voir dans ce genre'};
 $('gs').onchange=()=>{$('soir').textContent='Ce soir, je regarde quoi ?'};
 $('per').onchange=()=>draw();
-$('tel').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(films)],{type:'application/json'}));a.download='movie-list-'+jour()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('tel').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(films)],{type:'application/json'}));a.download='movie-list-'+jour()+'.json';a.click();try{localStorage.setItem('sauve',Date.now())}catch(e){}$('rappel').hidden=true;setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('fi').onchange=async()=>{const file=$('fi').files[0];if(!file)return;$('io').value=await file.text();$('imp').click();$('fi').value=''};
 function suspense(l){const gagnant=l[Math.random()*l.length|0];if(calme){fiche(gagnant);return}
 const d=$('tirage'),tp=$('tp');let i=0,avant;
@@ -232,6 +232,8 @@ d.showModal();
 const pas=()=>{if(!d.open)return;if(i<22){let x;do{x=l[Math.random()*l.length|0]}while(l.length>1&&x===avant);avant=x;montre(x);tp.animate([{transform:'scale(.92)'},{transform:'none'}],90);setTimeout(pas,60+i*i*.7);i++;return}
 $('tt').textContent='…';tp.animate([{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'}],{duration:120,iterations:6,direction:'alternate'});
 setTimeout(()=>{if(!d.open)return;montre(gagnant);navigator.vibrate?.(80);tp.animate([{transform:'scale(1.25)'},{transform:'none'}],400);setTimeout(()=>{if(d.open){d.close();fiche(gagnant)}},1100)},750)};pas()}
+$('sauver').onclick=()=>$('tel').click();
+try{$('rappel').hidden=!(films.some(x=>x.v||x.c)&&Date.now()-(+localStorage.getItem('sauve')||0)>30*864e5)}catch(e){}
 async function chercher(){const query=$('sq').value.trim();if(!$('key').value.trim()||!query){$('sm').textContent='Il faut un titre, et ta clé dans Réglages en bas de page.';return}
 try{localStorage.setItem('tmdb',$('key').value.trim())}catch(e){}
 $('sm').textContent='Recherche…';$('res').textContent='';
