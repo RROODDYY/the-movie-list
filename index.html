@@ -42,7 +42,7 @@ select{font:inherit;color:#fff;background:#111;border:1px solid #fff3;border-rad
 <div class="row"><button id="go" class="on">Chercher</button></div><p id="sm" aria-live="polite"></p><div id="res"></div>
 </details>
 <div class="row"><button id="soir" class="on">Ce soir, je regarde quoi ?</button><select id="gs" aria-label="Genre du tirage" style="max-width:40%"></select></div>
-<input id="q" placeholder="Chercher un titre ou un réalisateur">
+<input id="q" type="search" name="recherche" autocomplete="off" placeholder="Chercher un titre ou un réalisateur">
 <div class="row" id="filtres"><button data-f="a" class="on">À voir</button><button data-f="v">Vus</button><button data-f="c"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20c-.5 0-1-.2-1.6-.6C6 16.5 2.5 13.3 2.5 9.3C2.5 6.3 4.8 4 7.7 4c1.8 0 3.3.9 4.3 2.3C13 4.9 14.5 4 16.3 4c2.9 0 5.2 2.3 5.2 5.3c0 4-3.5 7.2-7.9 10.1-.6.4-1.1.6-1.6.6Z"/></svg> Coups de cœur</button></div>
 <div id="car" aria-hidden="true" style="position:relative;height:180px;overflow:hidden;perspective:900px;touch-action:pan-y;margin-bottom:10px"></div>
 <select id="per" aria-label="Période" hidden style="width:100%;margin-bottom:10px"><option value="0">Toutes les dates</option><option value="7">Vus ce mois-ci</option><option value="4">Vus cette année</option></select>
@@ -51,7 +51,7 @@ select{font:inherit;color:#fff;background:#111;border:1px solid #fff3;border-rad
 <div class="row"><button id="tel" class="on">Télécharger ma liste</button></div><label>Restaurer depuis un fichier<input type="file" id="fi" accept=".json,application/json"></label>
 <textarea id="io" rows="4" placeholder="Ta liste en texte"></textarea>
 <div class="row"><button id="exp">Afficher ma liste</button><button id="imp">Importer ce texte</button></div><p id="msg" aria-live="polite"></p></details>
-<details><summary>Réglages</summary><input id="key" type="password" placeholder="Clé API" autocomplete="off"></details>
+<details><summary>Réglages</summary><input id="key" type="text" name="tmdb-jeton" placeholder="Clé API" autocomplete="off" autocapitalize="off" spellcheck="false" style="-webkit-text-security:disc"></details>
 </main>
 <dialog id="fiche" aria-labelledby="dt"><h2 id="dt"></h2><div id="di"></div><p id="ou" style="font-size:14px"></p><p id="syn" style="text-align:left;font-size:14px;line-height:1.5"></p><p><button id="ba">▶ Voir la bande-annonce</button></p><form method="dialog"><button class="on">Fermer</button></form></dialog>
 <dialog id="tirage" aria-label="Tirage au sort"><p>Ce soir, ce sera…</p><div id="tp" style="width:140px;height:210px;margin:0 auto;border-radius:12px;border:2px solid var(--or);background-size:cover"></div><h2 id="tt" style="margin-top:12px;min-height:52px"></h2></dialog>
